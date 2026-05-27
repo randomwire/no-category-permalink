@@ -1,13 +1,13 @@
 <?php
 /**
  * Plugin Name:       No Category Permalink
- * Plugin URI:        https://randomwire.com/plugins/no-category-permalink/
+ * Plugin URI:        https://github.com/randomwire/no-category-permalink
  * Description:       Removes the category base from your category permalinks.
  * Version:           1.0.0
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            David Gilbert
- * Author URI:        https://randomwire.com/
+ * Author URI:        https://randomwire.com
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       no-category-permalink
