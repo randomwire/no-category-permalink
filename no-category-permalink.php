@@ -3,7 +3,7 @@
  * Plugin Name:       No Category Permalink
  * Plugin URI:        https://github.com/randomwire/no-category-permalink
  * Description:       Removes the category base from your category permalinks.
- * Version:           1.0.0
+ * Version:           1.0.4
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            David Gilbert
@@ -27,7 +27,7 @@ class No_Category_Permalink {
 	/**
 	 * Current version for rewrite rules.
 	 */
-	const VERSION = '1.0.0';
+	const VERSION = '1.0.4';
 
 	/**
 	 * Initialize the plugin.
@@ -161,3 +161,20 @@ class No_Category_Permalink {
 new No_Category_Permalink();
 
 register_deactivation_hook( __FILE__, array( 'No_Category_Permalink', 'deactivate' ) );
+
+/**
+ * Append a Donate link to this plugin's row on the Plugins page.
+ *
+ * @param string[] $links Existing row meta.
+ * @param string   $file  Plugin file being filtered.
+ * @return string[]
+ */
+function no_category_permalink_plugin_row_meta( $links, $file ) {
+	if ( plugin_basename( __FILE__ ) === $file ) {
+		$links[] = '<a href="https://ko-fi.com/randomwire" target="_blank" rel="noopener noreferrer">'
+			. esc_html__( 'Donate', 'no-category-permalink' )
+			. '</a>';
+	}
+	return $links;
+}
+add_filter( 'plugin_row_meta', 'no_category_permalink_plugin_row_meta', 10, 2 );

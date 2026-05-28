@@ -5,7 +5,7 @@ Tags: permalinks, categories, seo, url
 Requires at least: 6.0
 Tested up to: 7.0
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -55,12 +55,22 @@ Old links will redirect automatically, but updating internal links to use the ne
 
 == Changelog ==
 
+= 1.0.4 =
+* Prepared plugin for WordPress.org plugin directory submission
+* Updated plugin header metadata and documentation
+
+= 1.0.3 =
+* Code simplification
+
 = 1.0.0 =
 * Initial public release
 * Removes category base from URLs
 * Automatic 301 redirects for old URLs
 
 == Upgrade Notice ==
+
+= 1.0.4 =
+WordPress.org release. Recommended update for all users.
 
 = 1.0.0 =
 First stable release.
