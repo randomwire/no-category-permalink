@@ -3,7 +3,7 @@
  * Plugin Name:       No Category Permalink
  * Plugin URI:        https://github.com/randomwire/no-category-permalink
  * Description:       Removes the category base from your category permalinks.
- * Version:           1.0.4
+ * Version:           1.0.5
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            David Gilbert
