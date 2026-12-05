@@ -5,7 +5,7 @@ Tags: permalinks, categories, seo, url
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.5
+Stable tag: 1.0.6
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -54,6 +54,9 @@ No, this plugin only affects the built-in category taxonomy. Tag and custom taxo
 Old links will redirect automatically, but updating internal links to use the new format is recommended for best performance.
 
 == Changelog ==
+
+= 1.0.6 =
+* Fixed: old category URLs with the base (e.g. /category/news/) now really 301-redirect to the new URL, including /page/N/ and feed URLs. Before, the old URLs no longer reached the plugin's redirect and WordPress sent visitors to whichever post it guessed from the slug.
 
 = 1.0.5 =
 * Updated the bundled Plugin Update Checker library to 6.0 (newer Markdown parser for release notes, a security precaution).

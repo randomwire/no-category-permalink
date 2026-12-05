@@ -3,7 +3,7 @@
  * Plugin Name:       No Category Permalink
  * Plugin URI:        https://github.com/randomwire/no-category-permalink
  * Description:       Removes the category base from your category permalinks.
- * Version:           1.0.5
+ * Version:           1.0.6
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            David Gilbert
@@ -30,7 +30,7 @@ class No_Category_Permalink {
 	/**
 	 * Current version for rewrite rules.
 	 */
-	const VERSION = '1.0.4';
+	const VERSION = '1.0.6';
 
 	/**
 	 * Initialize the plugin.
@@ -66,6 +66,14 @@ class No_Category_Permalink {
 			$new_rules[ $slug . '/feed/(feed|rdf|rss|rss2|atom)/?$' ] = 'index.php?category_name=' . $category->slug . '&feed=$matches[1]';
 			$new_rules[ $slug . '/(feed|rdf|rss|rss2|atom)/?$' ] = 'index.php?category_name=' . $category->slug . '&feed=$matches[1]';
 		}
+
+		// Old URLs with the base still have to resolve to the category, or redirect_old_category_url()
+		// never sees them and WordPress redirects to whichever post it guesses instead.
+		$base = preg_quote( trim( $this->get_category_base(), '/' ), '#' );
+
+		$new_rules[ $base . '/(.+?)/(?:feed/)?(feed|rdf|rss|rss2|atom)/?$' ] = 'index.php?category_name=$matches[1]&feed=$matches[2]';
+		$new_rules[ $base . '/(.+?)/page/?([0-9]{1,})/?$' ]                = 'index.php?category_name=$matches[1]&paged=$matches[2]';
+		$new_rules[ $base . '/(.+?)/?$' ]                                   = 'index.php?category_name=$matches[1]';
 
 		return $new_rules;
 	}
@@ -114,11 +122,7 @@ class No_Category_Permalink {
 	 */
 	public function redirect_old_category_url( $query_vars ) {
 		if ( ! is_admin() && isset( $query_vars['category_name'] ) ) {
-			$category_base = get_option( 'category_base' );
-
-			if ( empty( $category_base ) ) {
-				$category_base = 'category';
-			}
+			$category_base = trim( $this->get_category_base(), '/' );
 
 			$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 
@@ -126,13 +130,30 @@ class No_Category_Permalink {
 				$category = get_category_by_path( $query_vars['category_name'], false );
 
 				if ( $category && ! is_wp_error( $category ) ) {
-					wp_safe_redirect( get_category_link( $category->term_id ), 301 );
+					if ( ! empty( $query_vars['feed'] ) ) {
+						$target = get_category_feed_link( $category->term_id, 'feed' === $query_vars['feed'] ? '' : $query_vars['feed'] );
+					} elseif ( ! empty( $query_vars['paged'] ) && (int) $query_vars['paged'] > 1 ) {
+						$target = trailingslashit( get_category_link( $category->term_id ) ) . 'page/' . (int) $query_vars['paged'] . '/';
+					} else {
+						$target = get_category_link( $category->term_id );
+					}
+					wp_safe_redirect( $target, 301 );
 					exit;
 				}
 			}
 		}
 
 		return $query_vars;
+	}
+
+	/**
+	 * The category base (Settings > Permalinks), or WordPress's default.
+	 *
+	 * @return string
+	 */
+	private function get_category_base() {
+		$category_base = get_option( 'category_base' );
+		return empty( $category_base ) ? 'category' : $category_base;
 	}
 
 	/**
