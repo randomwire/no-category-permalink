@@ -3,9 +3,9 @@ Contributors: randomwire
 Donate link: https://ko-fi.com/randomwire
 Tags: permalinks, categories, seo, url
 Requires at least: 6.0
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.4
+Stable tag: 1.0.5
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -54,6 +54,11 @@ No, this plugin only affects the built-in category taxonomy. Tag and custom taxo
 Old links will redirect automatically, but updating internal links to use the new format is recommended for best performance.
 
 == Changelog ==
+
+= 1.0.5 =
+* Updated the bundled Plugin Update Checker library to 6.0 (newer Markdown parser for release notes, a security precaution).
+* Tested with WordPress 7.1.
+* Packaging uses the current shared build script.
 
 = 1.0.4 =
 * Prepared plugin for WordPress.org plugin directory submission
