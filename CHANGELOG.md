@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.8 - 2026-12-28
+
+- Fixed: old category URLs redirect again when the post permalinks start with fixed text and Category base is empty (broken in 1.0.7).
+
 ## 1.0.7 - 2026-12-28
 
 - Fixed: category links no longer lead to "not found" when the post permalinks start with fixed text (e.g. `/archives/%post_id%`) and Category base is empty. WordPress then puts that text before the category base, and the plugin removed only the base. Old URLs in that form (e.g. `/archives/category/news/`) now redirect too.

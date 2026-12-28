@@ -3,7 +3,7 @@
  * Plugin Name:       No Category Permalink
  * Plugin URI:        https://github.com/randomwire/no-category-permalink
  * Description:       Removes the category base from your category permalinks.
- * Version:           1.0.7
+ * Version:           1.0.8
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            David Gilbert
@@ -30,7 +30,7 @@ class No_Category_Permalink {
 	/**
 	 * Current version for rewrite rules.
 	 */
-	const VERSION = '1.0.7';
+	const VERSION = '1.0.8';
 
 	/**
 	 * Initialize the plugin.
@@ -121,12 +121,12 @@ class No_Category_Permalink {
 		if ( ! is_admin() && isset( $query_vars['category_name'] ) ) {
 			$old_paths = array();
 			foreach ( $this->get_old_paths() as $path ) {
-				$old_paths[] = preg_quote( $path, '|' );
+				$old_paths[] = preg_quote( $path, '#' );
 			}
 
 			$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 
-			if ( preg_match( '|^/?(?:' . implode( '|', $old_paths ) . ')/|', $request_uri ) ) {
+			if ( preg_match( '#^/?(?:' . implode( '|', $old_paths ) . ')/#', $request_uri ) ) {
 				$category = get_category_by_path( $query_vars['category_name'], false );
 
 				if ( $category && ! is_wp_error( $category ) ) {
