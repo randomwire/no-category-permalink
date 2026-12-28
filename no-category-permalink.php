@@ -3,7 +3,7 @@
  * Plugin Name:       No Category Permalink
  * Plugin URI:        https://github.com/randomwire/no-category-permalink
  * Description:       Removes the category base from your category permalinks.
- * Version:           1.0.6
+ * Version:           1.0.7
  * Requires at least: 6.0
  * Requires PHP:      7.4
  * Author:            David Gilbert
@@ -30,7 +30,7 @@ class No_Category_Permalink {
 	/**
 	 * Current version for rewrite rules.
 	 */
-	const VERSION = '1.0.6';
+	const VERSION = '1.0.7';
 
 	/**
 	 * Initialize the plugin.
@@ -69,11 +69,13 @@ class No_Category_Permalink {
 
 		// Old URLs with the base still have to resolve to the category, or redirect_old_category_url()
 		// never sees them and WordPress redirects to whichever post it guesses instead.
-		$base = preg_quote( trim( $this->get_category_base(), '/' ), '#' );
+		foreach ( $this->get_old_paths() as $path ) {
+			$base = preg_quote( $path, '#' );
 
-		$new_rules[ $base . '/(.+?)/(?:feed/)?(feed|rdf|rss|rss2|atom)/?$' ] = 'index.php?category_name=$matches[1]&feed=$matches[2]';
-		$new_rules[ $base . '/(.+?)/page/?([0-9]{1,})/?$' ]                = 'index.php?category_name=$matches[1]&paged=$matches[2]';
-		$new_rules[ $base . '/(.+?)/?$' ]                                   = 'index.php?category_name=$matches[1]';
+			$new_rules[ $base . '/(.+?)/(?:feed/)?(feed|rdf|rss|rss2|atom)/?$' ] = 'index.php?category_name=$matches[1]&feed=$matches[2]';
+			$new_rules[ $base . '/(.+?)/page/?([0-9]{1,})/?$' ]                = 'index.php?category_name=$matches[1]&paged=$matches[2]';
+			$new_rules[ $base . '/(.+?)/?$' ]                                   = 'index.php?category_name=$matches[1]';
+		}
 
 		return $new_rules;
 	}
@@ -105,13 +107,8 @@ class No_Category_Permalink {
 	 * @return string Modified category link.
 	 */
 	public function remove_category_base( $link, $term_id ) {
-		$category_base = get_option( 'category_base' );
-
-		if ( empty( $category_base ) ) {
-			$category_base = 'category';
-		}
-
-		return preg_replace( '|/' . preg_quote( $category_base, '|' ) . '/|', '/', $link, 1 );
+		// The whole path before the category goes, e.g. "/archives/category/", not only the base.
+		return preg_replace( '|/' . preg_quote( $this->get_old_paths()[0], '|' ) . '/|', '/', $link, 1 );
 	}
 
 	/**
@@ -122,11 +119,14 @@ class No_Category_Permalink {
 	 */
 	public function redirect_old_category_url( $query_vars ) {
 		if ( ! is_admin() && isset( $query_vars['category_name'] ) ) {
-			$category_base = trim( $this->get_category_base(), '/' );
+			$old_paths = array();
+			foreach ( $this->get_old_paths() as $path ) {
+				$old_paths[] = preg_quote( $path, '|' );
+			}
 
 			$request_uri = isset( $_SERVER['REQUEST_URI'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
 
-			if ( preg_match( '|^/?' . preg_quote( $category_base, '|' ) . '/|', $request_uri ) ) {
+			if ( preg_match( '|^/?(?:' . implode( '|', $old_paths ) . ')/|', $request_uri ) ) {
 				$category = get_category_by_path( $query_vars['category_name'], false );
 
 				if ( $category && ! is_wp_error( $category ) ) {
@@ -154,6 +154,29 @@ class No_Category_Permalink {
 	private function get_category_base() {
 		$category_base = get_option( 'category_base' );
 		return empty( $category_base ) ? 'category' : $category_base;
+	}
+
+	/**
+	 * The paths WordPress puts before a category, without slashes at the ends.
+	 *
+	 * The first is the one in WordPress's own category links. When the base is left empty, those links
+	 * also get the fixed start of the post permalinks: with "/archives/%post_id%" they begin with
+	 * "/archives/category/". The base on its own is kept too, so shorter old links still redirect.
+	 *
+	 * @return string[]
+	 */
+	private function get_old_paths() {
+		global $wp_rewrite;
+
+		$base  = trim( $this->get_category_base(), '/' );
+		$front = '';
+
+		if ( ! get_option( 'category_base' ) || $wp_rewrite->using_index_permalinks() ) {
+			// "index.php/" stays in the links, so it isn't part of the path to remove.
+			$front = trim( substr( ltrim( $wp_rewrite->front, '/' ), strlen( $wp_rewrite->root ) ), '/' );
+		}
+
+		return '' === $front ? array( $base ) : array( $front . '/' . $base, $base );
 	}
 
 	/**
